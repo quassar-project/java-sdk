@@ -64,43 +64,43 @@ Concept Data as generalization
 	facet List
 	facet Set
 	facet Type
-		def string type as private
+		def string type
 		sub Real
 			def double defaultValue = empty
-			def string type = "Double" as private
+			def string type = "Double"
 		sub Integer
 			def integer defaultValue = empty
-			def string type = "Integer" as private
+			def string type = "Integer"
 		sub LongInteger
 			def long defaultValue = empty
-			def string type = "Long" as private
+			def string type = "Long"
 		sub Bool
 			def boolean defaultValue = empty
-			def string type = "Boolean" as private
+			def string type = "Boolean"
 		sub Text
 			def string defaultValue = empty
-			def string type = "String" as private
+			def string type = "String"
 		sub Date
             def string format = "dd/MM/yyyy"
-            def string type = "java.util.Date" as private
+            def string type = "java.util.Date"
         sub DateTime
             def string format = "dd/MM/yyyy HH:mm:ss"
-            def string type = "java.time.Instant" as private
+            def string type = "java.time.Instant"
         sub Word
 			def string[] values
-            def string type = "java.lang.Enum" as private
+            def string type = "java.lang.Enum"
         sub File
 			def word:{body path form header query} in = form
-            def string type = "io.intino.alexandria.Resource" as private
+            def string type = "io.intino.alexandria.Resource"
         sub Object
             def Schema schema
-			def string type = "schema" as private
+			def string type = "schema"
 		sub Map
             Concept:{1..1} Key extends Data
             Concept:{1..1} Value extends Data
-			def string type = "java.util.Map" as private
+			def string type = "java.util.Map"
 		sub MultiPart
-            def string type = "io.intino.alexandria.rest.Multipart" as private
+            def string type = "io.intino.alexandria.rest.Multipart"
 
 Concept:Named Parameter extends Data as component
 	def boolean isRequired = false

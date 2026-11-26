@@ -1,5 +1,0 @@
-dsl metta
-
-// Java: Entry#value io.quassar.reader.model.Value
-Concept Entry
-	def function[0..1] value

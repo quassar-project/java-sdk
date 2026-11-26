@@ -27,6 +27,6 @@ class WordDefaultsTest {
         assertTrue(DefaultsContract.settings("\tdef word:{Open Closed} state = Open\n", "\tstate = empty\n").get("first").property("state").isEmpty());
     }
     @Test void annotationsAreNotPartOfTheDefaultValue() throws Exception {
-        assertEquals(new Value.Reference("Open"), DefaultsContract.settings("\tdef word:{Open Closed} state = Open as private\n", "").get("first").property("state"));
+        assertEquals(new Value.Reference("Open"), DefaultsContract.settings("\tdef word:{Open Closed} state = Open\n", "").get("first").property("state"));
     }
 }

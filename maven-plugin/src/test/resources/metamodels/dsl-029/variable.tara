@@ -4,7 +4,7 @@ Concept Variable //:Named
 	def string tag
 	def string hint = empty
 
-	Concept Syntactic as generalization // Asegura que el dato cumpla con la estructura y formato esperados
+	Concept Syntactic as generalization// Asegura que el dato cumpla con la estructura y formato esperados
 		!! Check that the data is unique with respect to the rest of the features of the same type. Only applicable for text type features
 		sub Unique
 		!! Controls the format of a value by using a regular expression defined in resources with same name than indicated in name variable. Only applicable for text type features
@@ -33,7 +33,7 @@ Concept Variable //:Named
 		!! Check if value is greater or equal than min value and lower or equal than max value defined. Only applicable for number/measurement type features
 		sub Scale > def double min; def double max //:IfNumber
 
-	Concept Semantic as generalization // Asegura que el dato sea comprensible y tenga sentido
+	Concept Semantic as generalization// Asegura que el dato sea comprensible y tenga sentido
 		!! Validates that the recorded data partially or completely matches the new value, ensuring its consistency and reliability. For example, a name that is spelled in different ways
 		sub Concordance > def double threshold
 		!! Checks that the data ensures the required condition based on decision rules
@@ -45,7 +45,7 @@ Concept Variable //:Named
 		!! Checks that location is inside wkt geometry
 		sub Inside > def resource geometry
 
-	Concept Pragmatic as generalization // Asegura que el dato sea útil y realista
+	Concept Pragmatic as generalization// Asegura que el dato sea útil y realista
 		sub Feasible
 			!! Ensures that the data is useful based on a condition that must be met
 			facet Validation > def resource type

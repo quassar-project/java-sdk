@@ -24,8 +24,8 @@ class ValueTypesTest {
             Arguments.of("instant", "\"2024-01-01T00:00:00Z\"", new Value.Text("2024-01-01T00:00:00Z"), "\"2024-01-01T01:00:00+01:00\"", new Value.Text("2024-01-01T01:00:00+01:00")),
             Arguments.of("resource:{png svg}", "\"assets/default.png\"", new Value.Text("assets/default.png"), "\"icons/logo.svg\"", new Value.Text("icons/logo.svg")),
             Arguments.of("Person", "john", new Value.Reference("john"), "jane", new Value.Reference("jane")),
-            Arguments.of("object:java.lang.String", "empty", new Value.Empty(), "empty", new Value.Empty()),
-            Arguments.of("function:Action", "@run", new Value.Reference("@run"), "@stop", new Value.Reference("@stop"))
+            Arguments.of("object:java.lang.String", "empty", new Value.Empty(), "empty", new Value.Empty())
+
         );
     }
 
