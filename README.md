@@ -13,12 +13,24 @@ Quassar is a platform for model-driven engineering (MDE). Define a domain-specif
 3. **Add the Quassar Maven plugin.** Open your existing Maven project in your IDE and add the configuration below to its `pom.xml`. The examples use `org.workflows` as the project’s `groupId`. Set `maven.compiler.release` to `17` or later and use Maven 3.9.9 or later.
 
 	```xml
+	<repositories>
+		<repository>
+			<id>intino-maven</id>
+			<url>https://artifactory.intino.io/artifactory/release-libraries</url>
+		</repository>
+	</repositories>
+	<pluginRepositories>
+		<pluginRepository>
+			<id>intino-maven</id>
+			<url>https://artifactory.intino.io/artifactory/release-libraries</url>
+		</pluginRepository>
+	</pluginRepositories>
 	<build>
 		<plugins>
 			<plugin>
 				<groupId>io.quassar</groupId>
 				<artifactId>maven-plugin</artifactId>
-				<version>1.0.0</version>
+				<version>1.1.0</version>
 				<extensions>true</extensions>
 				<executions>
 					<execution>
@@ -33,6 +45,8 @@ Quassar is a platform for model-driven engineering (MDE). Define a domain-specif
 		</plugins>
 	</build>
 	```
+
+`pluginRepositories` lets Maven resolve the Quassar plugin and its build extension from Artifactory. `repositories` supplies the SDK dependencies added to your project. Both are needed; `distributionManagement` only controls publication.
 
 4. **Set the metamodel.** In `<input-model>`, replace `[code]` with your DSL metamodel code from Quassar.
 5. **Choose how to process models.** Set `<mode>` to `generator` to build a Maven plugin that generates source code from M1 before the consumer project compiles. Set it to `interpreter` to build a Java application that loads M1 and executes its behavior at runtime.
