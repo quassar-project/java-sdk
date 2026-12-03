@@ -1,4 +1,4 @@
-package io.quassar.plugin.adapters;
+package io.quassar.plugin;
 
 import io.quassar.javacode.adapters.ResourceTemplates;
 import io.quassar.javacode.domain.JsonTemplateGenerator;

@@ -1,4 +1,4 @@
-package io.quassar.plugin.adapters;
+package io.quassar.plugin;
 
 import org.apache.maven.model.Dependency;
 import org.apache.maven.model.Model;

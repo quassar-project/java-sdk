@@ -196,6 +196,12 @@ For direct template loading and frame customization, see the [Template Engine AP
 
 ## Quassar Maven plugin parameters
 
+### Synchronize `pom.xml` and `pom.legio`
+
+The `generate` goal synchronizes `pom.xml` and `pom.legio` before generating Java code. The file with the newer modification time is the source; the generated file receives the same modification time. If only one file exists, the other is generated. Equal timestamps are treated as up to date.
+
+The initial Legio view covers project coordinates and metadata, properties, dependencies, repositories, packaging, and common Java/test build options. Other Maven sections remain in the existing `pom.xml` model when Legio is translated back, so they are preserved even though they are not editable in Legio yet. Unsupported Legio build options produce a warning and leave both descriptors untouched.
+
 The table lists the available parameters. Only `mode` is required in the Quassar plugin’s `<configuration>`. Use these names as XML elements, such as `<input-model>`. Nested `<input>` and `<output>` blocks are also supported. When both forms set the same value, the hyphenated element takes precedence.
 
 | Parameter | Default | Purpose |

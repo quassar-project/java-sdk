@@ -8,8 +8,7 @@ import io.quassar.javacode.adapters.TemplateFiles;
 import io.quassar.javacode.domain.TemplateGenerator;
 import io.quassar.javacode.model.JavaCode;
 import io.quassar.javacode.model.TemplateDefinition;
-import io.quassar.plugin.adapters.MavenDependencies;
-import io.quassar.plugin.adapters.ProjectStarter;
+import io.quassar.legio.PomLegio;
 import io.quassar.templating.ports.TemplateReadException;
 import org.apache.maven.plugin.AbstractMojo;
 import org.apache.maven.plugin.MojoExecutionException;
@@ -28,10 +27,10 @@ import java.util.Optional;
 @Mojo(name = "generate", defaultPhase = LifecyclePhase.GENERATE_SOURCES, threadSafe = true)
 public final class TranslatorMojo extends AbstractMojo {
 	@Parameter
-	private Output output = new Output();
+	private final Output output = new Output();
 
 	@Parameter
-	private Input input = new Input();
+	private final Input input = new Input();
 
 	@Parameter(alias = "input-model")
 	private URL inputModel;
@@ -53,6 +52,7 @@ public final class TranslatorMojo extends AbstractMojo {
 
 	@Override
 	public void execute() throws MojoExecutionException {
+		synchronizePomFiles();
 		MavenDependencies dependencies = new MavenDependencies();
 		if (!dependencies.isConfigured(project))
 			throw new MojoExecutionException("Enable <extensions>true</extensions> on io.quassar:maven-plugin to add the required dependencies automatically");
@@ -61,6 +61,19 @@ public final class TranslatorMojo extends AbstractMojo {
 			dependencies.writePom(project);
 		} catch (IOException | TemplateReadException exception) {
 			throw new MojoExecutionException("Could not generate Quassar code: " + exception.getMessage(), exception);
+		}
+	}
+
+	private void synchronizePomFiles() {
+		try {
+			var result = new PomLegio().synchronize(project.getBasedir().toPath());
+			switch (result) {
+				case XML_TO_LEGIO -> getLog().info("Synchronized pom.xml to pom.legio");
+				case LEGIO_TO_XML -> getLog().info("Synchronized pom.legio to pom.xml");
+				case UP_TO_DATE -> getLog().debug("pom.xml and pom.legio have the same modification time");
+			}
+		} catch (Exception exception) {
+			getLog().warn("Could not synchronize pom.xml and pom.legio; continuing code generation: " + exception.getMessage());
 		}
 	}
 

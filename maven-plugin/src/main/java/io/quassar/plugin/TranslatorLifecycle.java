@@ -1,6 +1,5 @@
 package io.quassar.plugin;
 
-import io.quassar.plugin.adapters.MavenDependencies;
 import org.apache.maven.AbstractMavenLifecycleParticipant;
 import org.apache.maven.execution.MavenSession;
 import org.apache.maven.model.Plugin;

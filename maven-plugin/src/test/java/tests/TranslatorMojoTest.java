@@ -1,7 +1,7 @@
 package tests;
 
 import io.quassar.plugin.TranslatorMojo;
-import io.quassar.plugin.adapters.MavenDependencies;
+import io.quassar.plugin.MavenDependencies;
 import org.apache.maven.model.io.xpp3.MavenXpp3Reader;
 
 import org.apache.maven.project.MavenProject;

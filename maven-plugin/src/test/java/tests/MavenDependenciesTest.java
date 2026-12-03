@@ -1,6 +1,6 @@
 package tests;
 
-import io.quassar.plugin.adapters.MavenDependencies;
+import io.quassar.plugin.MavenDependencies;
 import org.apache.maven.model.Dependency;
 import org.apache.maven.model.Model;
 import org.apache.maven.model.io.xpp3.MavenXpp3Reader;

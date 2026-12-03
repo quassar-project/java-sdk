@@ -32,6 +32,11 @@
             <version>2.13.2</version>
         </dependency>
         <dependency>
+            <groupId>org.antlr</groupId>
+            <artifactId>antlr4-runtime</artifactId>
+            <version>4.13.2</version>
+        </dependency>
+        <dependency>
             <groupId>io.quassar</groupId>
             <artifactId>model-reader</artifactId>
             <version>${project.version}</version>
@@ -83,6 +88,19 @@
             </resource>
         </resources>
         <plugins>
+            <plugin>
+                <groupId>org.antlr</groupId>
+                <artifactId>antlr4-maven-plugin</artifactId>
+                <version>4.13.2</version>
+                <configuration>
+                    <sourceDirectory>${project.basedir}/src/main/resources/grammar</sourceDirectory>
+                    <arguments>
+                        <argument>-package</argument>
+                        <argument>io.quassar.legio.adapters.antlr</argument>
+                    </arguments>
+                </configuration>
+                <executions><execution><goals><goal>antlr4</goal></goals></execution></executions>
+            </plugin>
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-plugin-plugin</artifactId>
