@@ -53,6 +53,7 @@ public final class MetamodelReader {
 					continue;
 				}
 				if (line.startsWith("//", i) || line.startsWith("!!", i)) break;
+				if (character == '@') throw new IllegalArgumentException("Unsupported value syntax");
 				if (character == '"' || character == '\'') quote = character;
 				if (character == '{') braces++;
 				if (character == '}') braces--;
@@ -67,6 +68,8 @@ public final class MetamodelReader {
 
 		private void readStatement(String statement, int indent) {
 			if (statement.isEmpty() || statement.startsWith("dsl ")) return;
+			if (statement.startsWith("def ") || statement.startsWith("has") ||
+					statement.matches("(?:Concept|MetaConcept|facet|sub)(?:[:\\s].*)?")) withoutAnnotations(statement);
 			while (!scope.isEmpty() && scope.peek().indent() >= indent) scope.pop();
 			if (statement.startsWith("def ")) addProperty(property(statement.substring(4)));
 			else if (statement.startsWith("has")) readComposition(statement);
@@ -125,6 +128,7 @@ public final class MetamodelReader {
 		List<String> constraints = constraint < 0 ? List.of() : words(declaration.substring(constraint + 2, declaration.length() - 1));
 		int bracket = declaredType.indexOf('[');
         String scalar = bracket < 0 ? declaredType : declaredType.substring(0, bracket);
+        if (scalar.equals("function")) throw new IllegalArgumentException("Unsupported property type");
         String cardinality = bracket < 0 ? "" : declaredType.substring(bracket + 1, declaredType.indexOf(']', bracket));
         String maximum = cardinality.contains("..") ? cardinality.substring(cardinality.indexOf("..") + 2) : cardinality;
         boolean multiple = bracket >= 0 && !maximum.equals("1") && !maximum.equals("0");
@@ -132,7 +136,7 @@ public final class MetamodelReader {
 			case "string", "word", "resource", "date", "time", "datetime", "instant" -> Kind.STRING;
 			case "int", "integer", "long", "double", "float", "decimal", "number" -> Kind.NUMBER;
 			case "boolean" -> Kind.BOOLEAN;
-			case "object", "function" -> Kind.VALUE;
+			case "object" -> Kind.VALUE;
 			default -> Kind.REFERENCE;
 		};
 		PropertyType type = multiple ? new PropertyType(Kind.SEQUENCE, kind) : PropertyType.scalar(kind);
@@ -149,7 +153,12 @@ public final class MetamodelReader {
                 else if (c == quote) quote = 0;
             } else if (c == '\'' || c == '"') quote = c;
             else if (text.startsWith("as", i) && i > 0 && Character.isWhitespace(text.charAt(i - 1)) &&
-                    i + 2 < text.length() && Character.isWhitespace(text.charAt(i + 2))) return text.substring(0, i).strip();
+                    i + 2 < text.length() && Character.isWhitespace(text.charAt(i + 2))) {
+                for (String annotation : text.substring(i + 2).strip().split("\\s+"))
+                    if (!List.of("generalization", "component").contains(annotation))
+                        throw new IllegalArgumentException("Unsupported annotation: " + annotation);
+                return text.substring(0, i).strip();
+            }
         }
         return text;
     }

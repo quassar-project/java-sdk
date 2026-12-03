@@ -111,10 +111,10 @@ Concept Workflow
 
 		sub:Single:Required Arrival
 
-Concept Label as component > def string value
-Concept Hint as component > def string value
-Concept Logo as component > def resource value
-Concept Icon as component > def resource value
+Concept Label as component> def string value
+Concept Hint as component> def string value
+Concept Logo as component> def resource value
+Concept Icon as component> def resource value
 
 
 

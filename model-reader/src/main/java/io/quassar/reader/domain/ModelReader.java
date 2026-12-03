@@ -124,6 +124,7 @@ public final class ModelReader {
 		}
 
 		private Value readAtom(String text) {
+			if (text.startsWith("@")) throw new IllegalArgumentException("Unsupported value syntax");
 			if (text.equals("empty")) return new Value.Empty();
 			if (text.startsWith("\'")) return new Value.Expression(unquote(text));
 			if (text.startsWith("\"")) return new Value.Text(unquote(text));

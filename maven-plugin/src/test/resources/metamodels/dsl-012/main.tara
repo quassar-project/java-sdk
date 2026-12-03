@@ -9,12 +9,12 @@ Concept SmartContract
 	has:{2..*} Relative
 	has:{1..*} Section
 
-Concept Relative as component // parte implicada
+Concept Relative as component// parte implicada
 	def string name
 	def string id // debe ser unico
 	def word:{Buyer Seller Lessor Lessee Provider Client} role
 	
-Concept Section as component // clausulas
+Concept Section as component// clausulas
 	def string title
 	def string description
 	Concept:{0..*}:R1:R2 Obligation

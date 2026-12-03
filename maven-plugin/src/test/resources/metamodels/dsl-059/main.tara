@@ -21,7 +21,7 @@ Concept Cláusula
 	has:{0..*} Penalización
 	has:{0..*} Cláusula
 	facet CláusulaCondicional
-		def function expresión
+
 		sub EventosExternos
 		sub FechasEspecíficas
 

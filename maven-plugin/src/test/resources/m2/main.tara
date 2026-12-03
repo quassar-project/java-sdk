@@ -27,7 +27,7 @@ Concept Book
 	sub Novel
 		def string synopsis = "A story > another; // not a comment"
 
-Concept Author as component > def string name
+Concept Author as component> def string name
 Concept Subject as generalization
 	def string label
 

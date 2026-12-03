@@ -1,6 +1,0 @@
-dsl metta
-
-// Java: Entry$Configured#value java.util.List<io.quassar.reader.model.Value>
-Concept Entry
-	facet Configured
-		def function[] value
