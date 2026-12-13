@@ -415,6 +415,7 @@ public final class DecoratorGenerator {
 			case STRING -> "java.lang.String";
 			case NUMBER -> "java.math.BigDecimal";
 			case BOOLEAN -> boxed ? "java.lang.Boolean" : "boolean";
+			case LAMBDA -> VALUE + ".Lambda";
 			default -> VALUE;
 		};
 	}
@@ -424,6 +425,7 @@ public final class DecoratorGenerator {
 			case STRING -> ".asString()";
 			case NUMBER -> ".asNumber()";
 			case BOOLEAN -> ".asBoolean()";
+			case LAMBDA -> ".asLambda()";
 			default -> "";
 		};
 	}

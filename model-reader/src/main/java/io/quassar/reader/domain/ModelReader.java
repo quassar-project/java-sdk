@@ -104,6 +104,7 @@ public final class ModelReader {
 			if (!take("(")) return result;
 			int index = 0;
 			while (!take(")")) {
+				if (!hasNext()) throw new IllegalArgumentException("Unclosed property list");
 				String name = null;
 				if (isProperty()) {
 					name = nextToken();
@@ -118,12 +119,20 @@ public final class ModelReader {
 
 		private Value readValue() {
 			List<Value> values = new ArrayList<>();
-			while (!isValueEnd()) values.add(readAtom(nextToken()));
+			while (true) {
+				if (isValueEnd()) {
+					if (currentToken().equals(";") && !values.isEmpty() && values.get(values.size() - 1).isLambda() &&
+							position + 1 < tokens.size() && tokens.get(position + 1).startsWith("(")) position++;
+					else break;
+				}
+				values.add(readAtom(nextToken()));
+			}
 			if (values.isEmpty()) return new Value.Empty();
 			return values.size() == 1 ? values.get(0) : new Value.Sequence(values);
 		}
 
 		private Value readAtom(String text) {
+			if (text.startsWith("(")) return LambdaParser.parse(text);
 			if (text.startsWith("@")) throw new IllegalArgumentException("Unsupported value syntax");
 			if (text.equals("empty")) return new Value.Empty();
 			if (text.startsWith("\'")) return new Value.Expression(unquote(text));

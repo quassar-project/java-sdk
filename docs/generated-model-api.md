@@ -26,6 +26,8 @@ Nodes without an explicit M1 identifier receive the same deterministic hash-base
 | `def integer timeoutSeconds` | `int` |
 | `def integer[] retryDelays` | `List<Integer>` |
 | `def boolean enabled` | `boolean` |
+| `def lambda function` | `Value.Lambda` |
+| `def lambda[] functions` | `List<Value.Lambda>` |
 | `def Action action` | `Action` decorator |
 | `def Action[] fallbackActions` | `List<Action>` |
 
@@ -38,6 +40,13 @@ A property declared with `def resource logo` returns the bundled `Resource` whos
 A reference without a declared target uses `io.quassar.reader.model.Node`, the base class supplied by Model Reader. References resolve lazily against the loaded model, using their source mogram as context. Missing targets return null decorators with `isNull()` and empty property defaults. Relative references and cycles are supported.
 
 A multiple property returns an empty list for an absent value, a singleton list for one value, and a list of all elements for a sequence.
+
+Lambda getters expose declarations as an immutable expression tree. For example,
+`def lambda function = (x, y = 2) -> x * y` generates a `function()` getter returning
+`io.quassar.reader.model.Value.Lambda`. Call `parameters()`, `body()`, `source()`
+or `expression()` to inspect it. Missing scalar lambdas return `null`. Defaults
+are read from the M2 Tara text using the same value reader as explicit M1 values.
+The SDK does not execute formulas or resolve `self` captures into numbers.
 
 ## Use the generated model
 

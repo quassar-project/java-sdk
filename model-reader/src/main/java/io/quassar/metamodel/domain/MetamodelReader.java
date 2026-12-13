@@ -53,11 +53,16 @@ public final class MetamodelReader {
 					continue;
 				}
 				if (line.startsWith("//", i) || line.startsWith("!!", i)) break;
-				if (character == '@') throw new IllegalArgumentException("Unsupported value syntax");
+				if (character == '@' && !statement.toString().stripLeading().startsWith("def lambda")) throw new IllegalArgumentException("Unsupported value syntax");
 				if (character == '"' || character == '\'') quote = character;
 				if (character == '{') braces++;
 				if (character == '}') braces--;
-				if (braces == 0 && (character == '>' || character == ';')) {
+				if (character == ';' && statement.indexOf("=") >= 0 && statement.toString().stripLeading().startsWith("def lambda") &&
+						line.substring(i + 1).matches("[ \\t]*\\([^()\\r\\n]*\\)[ \\t]*->.*")) {
+					statement.append(character);
+					continue;
+				}
+				if (braces == 0 && ((character == '>' && (i == 0 || line.charAt(i - 1) != '-')) || character == ';')) {
 					readStatement(statement.toString().strip(), inlineIndent);
 					statement.setLength(0);
 					if (character == '>') inlineIndent += 4;
@@ -128,6 +133,7 @@ public final class MetamodelReader {
 		List<String> constraints = constraint < 0 ? List.of() : words(declaration.substring(constraint + 2, declaration.length() - 1));
 		int bracket = declaredType.indexOf('[');
         String scalar = bracket < 0 ? declaredType : declaredType.substring(0, bracket);
+        if (scalar.equals("lambda") && constraint >= 0) throw new IllegalArgumentException("Lambda parameter contracts are not supported; use concept constraints");
         if (scalar.equals("function")) throw new IllegalArgumentException("Unsupported property type");
         String cardinality = bracket < 0 ? "" : declaredType.substring(bracket + 1, declaredType.indexOf(']', bracket));
         String maximum = cardinality.contains("..") ? cardinality.substring(cardinality.indexOf("..") + 2) : cardinality;
@@ -137,6 +143,7 @@ public final class MetamodelReader {
 			case "int", "integer", "long", "double", "float", "decimal", "number" -> Kind.NUMBER;
 			case "boolean" -> Kind.BOOLEAN;
 			case "object" -> Kind.VALUE;
+			case "lambda" -> Kind.LAMBDA;
 			default -> Kind.REFERENCE;
 		};
 		PropertyType type = multiple ? new PropertyType(Kind.SEQUENCE, kind) : PropertyType.scalar(kind);

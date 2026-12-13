@@ -9,6 +9,7 @@ import java.util.Deque;
 import java.util.List;
 
 final class MogramTree {
+	private static final int INLINE_INDENT = 4;
 	private final List<MogramBuilder> roots = new ArrayList<>();
 	private final Deque<Ancestor> ancestors = new ArrayDeque<>();
 
@@ -41,19 +42,16 @@ final class MogramTree {
 		if (parent == null) {
 			roots.add(mogram);
 		} else parent.addChild(mogram);
-		readInlineMembers(reader, mogram);
+		while (!ancestors.isEmpty() && ancestors.peek().indentation() >= indentation) ancestors.pop();
 		ancestors.push(new Ancestor(indentation, mogram));
+		readInlineMembers(reader, mogram, indentation);
 	}
 
-	private void readInlineMembers(LineReader reader, MogramBuilder mogram) {
+	private void readInlineMembers(LineReader reader, MogramBuilder mogram, int indentation) {
 		if (!reader.take(">")) return;
 		do {
 			if (reader.isProperty()) mogram.addProperty(reader.readProperty());
-			else {
-				MogramBuilder child = reader.readMogram();
-				mogram.addChild(child);
-				readInlineMembers(reader, child);
-			}
+			else readMogram(reader, mogram, indentation + INLINE_INDENT);
 		} while ((reader.take(";") || reader.take(">")) && reader.hasNext());
 	}
 

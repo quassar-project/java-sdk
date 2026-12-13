@@ -12,7 +12,7 @@ Add the dependency below **only if your project does not use the Quassar Maven p
 <dependency>
 	<groupId>io.quassar</groupId>
 	<artifactId>template-engine</artifactId>
-	<version>1.0.0</version>
+	<version>1.1.0</version>
 </dependency>
 ```
 

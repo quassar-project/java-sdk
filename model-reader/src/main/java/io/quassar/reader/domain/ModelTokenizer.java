@@ -33,11 +33,43 @@ final class ModelTokenizer {
 
 	private String readToken() {
 		int start = position;
+		if (text.charAt(position) == '(' && readLambda()) return text.substring(start, position).stripTrailing();
 		char first = text.charAt(position++);
 		if (first == '"' || first == '\'') {
 			skipQuotedText(first);
 		} else if (!isDelimiter(first)) skipUnquotedText();
 		return text.substring(start, position);
+	}
+
+	/** Keep a lambda together so its commas and parentheses do not delimit model properties. */
+	private boolean readLambda() {
+		int closing = position;
+		int nesting = 0;
+		char quote = 0;
+		for (; closing < text.length(); closing++) {
+			char c = text.charAt(closing);
+			if (quote != 0) {
+				if (c == '\\') closing++;
+				else if (c == quote) quote = 0;
+			} else if (c == '\'' || c == '"') quote = c;
+			else if (c == '(') nesting++;
+			else if (c == ')' && --nesting == 0) break;
+		}
+		if (closing >= text.length()) return false;
+		int arrow = closing + 1;
+		while (arrow < text.length() && Character.isWhitespace(text.charAt(arrow))) arrow++;
+		if (!text.startsWith("->", arrow)) return false;
+		int depth = 0;
+		position = arrow + 2;
+		while (position < text.length()) {
+			char c = text.charAt(position);
+			if (text.startsWith("//", position)) break;
+			if (depth == 0 && (c == ',' || c == ')' || c == '>' || c == ';')) break;
+			if (c == '(') depth++;
+			if (c == ')') depth--;
+			position++;
+		}
+		return true;
 	}
 
 	private void skipQuotedText(char quote) {

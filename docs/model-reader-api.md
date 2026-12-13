@@ -10,7 +10,7 @@ Add the dependency below **only if your project does not use the Quassar Maven p
 <dependency>
 	<groupId>io.quassar</groupId>
 	<artifactId>model-reader</artifactId>
-	<version>1.0.0</version>
+	<version>1.1.0</version>
 </dependency>
 ```
 
@@ -89,6 +89,98 @@ if (step.property("schedule").isEmpty()) {
 A missing property returns `Value.Empty`. Typed accessors return an empty string, zero, `false`, or an empty list when the value has a different type. Use the checks when you need to distinguish a missing value from a real zero or empty string.
 
 A missing mogram, an unresolved reference, the parent of a root mogram, and `first()` on an empty query return `Mogram.NULL`. Check the result with `isNull()`.
+
+## Read lambda declarations
+
+Lambda values use the existing Tara input format:
+
+```tara
+Calculation example
+    function = (amount, rate = 2) -> amount * rate + self.offset
+```
+
+```java
+var lambda = model.get("example").property("function").asLambda();
+var parameters = lambda.parameters();
+var expression = lambda.expression();
+if (expression instanceof io.quassar.reader.model.LambdaExpression.Binary binary) {
+    var operator = binary.operator(); // ADD
+    var left = binary.left();         // MULTIPLY subtree
+    var right = binary.right();       // SELF offset
+}
+```
+
+`Value.Lambda` stores ordered parameters and their literal defaults, the original
+source, the body and an immutable `LambdaExpression` tree. A parameter without a
+default contains `Value.Empty`; `hasDefault()` distinguishes it from zero or
+`false`. `asLambda()` returns `null` for a missing or different value type.
+
+Tree nodes distinguish numbers (preserving their exact source spelling), booleans,
+parameters (name and index), constants, `self` properties, unary operators, binary
+operators and function calls. `children()` returns ordered operands or arguments.
+Power is right associative; postfix factorial binds before power, and power before
+unary signs. `*`, `×` and `@` produce `MULTIPLY`, `CROSS_PRODUCT` and
+`MATRIX_PRODUCT` respectively.
+
+The reader parses the one-line formula without executing it or checking numeric
+domains, operand or captured property types. Semantic validation stays
+in Tara. Parameters and results have no declared types; `self` can capture any property.
+Inline lambda parameter contracts (`lambda:{...}`) are rejected. Declare
+`def lambda function` or `def lambda[] functions`, and express contracts using
+Tara concept constraints with `parameters`, `hasDefault` and `defaultValue`.
+The reader preserves each lambda's ordered parameters, defaults and expression
+tree; it does not evaluate concept constraints or execute lambda bodies.
+
+Calls to other lambda properties are also read directly from Tara text:
+
+```tara
+Calculation example
+    function = (x) -> Operations.square(self.square(x))
+```
+
+For a `LambdaExpression.Call`, `function()` is the complete symbolic target path
+and `arguments()` contains its ordered argument trees. Paths such as
+`self.operations.square` are preserved as written (without whitespace). The reader
+does not execute the call, expand the callee body or choose a model instance for a
+concept name. Tara validates call targets against concept/property declarations.
+
+Lambda lists use `;` between functions, for example:
+
+```tara
+Calculation example
+    functions = (x) -> x * 2; (x, y = 1) -> x + y; () -> pi
+```
+
+The reader returns an ordered `Value.Sequence` of `Value.Lambda` objects. For a
+single function, the ordinary scalar value is retained until M2 cardinality shapes
+it into a list. A generated `lambda[]` getter returns `List<Value.Lambda>` for
+both forms. List defaults are read from the same M2 Tara text. A semicolon followed
+by a new assignment keeps its existing statement-separator meaning. Each lambda
+and the list assignment must fit on one physical line.
+
+## Inline declarations and ownership
+
+Tara instance declarations may share a physical line:
+
+```tara
+A a; B b; C c
+Container parent > A(value=1) a; B(value=2) b; C(value=3) c
+```
+
+`;` separates statements at the current level. `>` enters the preceding node's
+body; it is not closed by a semicolon. Subsequent physical indentation selects
+the appropriate ancestor, including after several inline levels:
+
+```tara
+Container parent > Group group > A a; B b
+        C c
+            D d
+    E e
+```
+
+Here `a`, `b` and `c` belong to `group`, `d` belongs to `c`, and `e` belongs to
+`parent`. Constructor arguments and lambda lists retain their existing comma
+and semicolon handling. M2 ownership and type validation remain Tara's role.
 
 ## Load from files, URLs, or text
 
