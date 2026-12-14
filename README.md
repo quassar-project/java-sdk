@@ -30,7 +30,7 @@ Quassar is a platform for model-driven engineering (MDE). Define a domain-specif
 			<plugin>
 				<groupId>io.quassar</groupId>
 				<artifactId>maven-plugin</artifactId>
-				<version>1.2.0</version>
+				<version>1.2.1</version>
 				<extensions>true</extensions>
 				<executions>
 					<execution>
