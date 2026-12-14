@@ -30,6 +30,13 @@ class ModelReaderTest {
 	}
 
 	@Test
+	void doesNotDiscardUseAsAFormerDirective() throws Exception {
+		var model = new ModelReader().read(new TextSource(List.of("dsl example\nuse Common\n")).open());
+		assertThat(model.mograms()).hasSize(1);
+		assertThat(model.get("Common").type()).isEqualTo("use");
+	}
+
+	@Test
 	void readsTheCompleteLibrary() throws Exception {
 		Model model = TestResources.model("library.tara");
 		assertThat(model.mograms()).hasSize(4);

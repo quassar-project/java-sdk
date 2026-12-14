@@ -6,7 +6,7 @@
 
     <groupId>io.quassar</groupId>
     <artifactId>template-engine</artifactId>
-    <version>1.2.0</version>
+    <version>1.2.3</version>
 
     <distributionManagement>
         <repository>

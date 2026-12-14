@@ -43,7 +43,7 @@ public abstract class AbstractSource implements ModelSource {
 
 	protected boolean isDirective(String line) {
 		String[] parts = line.stripLeading().split("\\s+", 2);
-		return (parts[0].equals("dsl") || parts[0].equals("use"))
+		return parts[0].equals("dsl")
 			&& (parts.length == 1 || !parts[1].stripLeading().startsWith("="));
 	}
 }
