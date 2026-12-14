@@ -23,6 +23,8 @@ final class LambdaParser {
 
 	static Value.Lambda parse(String source) { return new LambdaParser(source).read(); }
 
+	static Value.Lambda implicit(String source) { return new LambdaParser(source).readBody(); }
+
 	private Value.Lambda read() {
 		require("(");
 		boolean optional = false;
@@ -40,9 +42,13 @@ final class LambdaParser {
 			require(")");
 		}
 		require("->");
+		return readBody();
+	}
+
+	private Value.Lambda readBody() {
 		space();
 		int body = position;
-		LambdaExpression expression = additive();
+		LambdaExpression expression = logicalOr();
 		space();
 		if (position != source.length()) throw invalid("Unexpected text");
 		return new Value.Lambda(parameters, expression, source.substring(body).stripTrailing(), source);
@@ -60,6 +66,47 @@ final class LambdaParser {
 		throw invalid("Expected a literal or constant default");
 	}
 
+	private LambdaExpression logicalOr() {
+		LambdaExpression value = logicalAnd();
+		while (take("||")) value = new Binary(BinaryOperator.OR, value, logicalAnd());
+		return value;
+	}
+
+	private LambdaExpression logicalAnd() {
+		LambdaExpression value = equality();
+		while (take("&&")) value = new Binary(BinaryOperator.AND, value, equality());
+		return value;
+	}
+
+	private LambdaExpression equality() {
+		LambdaExpression value = comparison();
+		if (take("==") || take(":=")) return new Binary(BinaryOperator.EQUAL, value, comparison());
+		if (take("!=")) return new Binary(BinaryOperator.NOT_EQUAL, value, comparison());
+		return value;
+	}
+
+	private LambdaExpression comparison() {
+		LambdaExpression value = composition();
+		for (String operator : List.of("gt", "lt", "get", "let"))
+			if (takeWord(operator)) return new Binary(BinaryOperator.of(operator), value, composition());
+		return value;
+	}
+
+	private LambdaExpression composition() {
+		LambdaExpression value = additive();
+		while (take("::")) value = new Binary(BinaryOperator.COMPOSE, value, additive());
+		return value;
+	}
+
+	private boolean takeWord(String word) {
+		space();
+		int end = position + word.length();
+		if (!source.startsWith(word, position) || (end < source.length() &&
+				(Character.isLetterOrDigit(source.charAt(end)) || source.charAt(end) == '_'))) return false;
+		position = end;
+		return true;
+	}
+
 	private LambdaExpression additive() {
 		LambdaExpression value = multiplicative();
 		while (true) {
@@ -73,7 +120,8 @@ final class LambdaParser {
 		LambdaExpression value = unary();
 		while (true) {
 			space();
-			if (position == source.length() || "*×@/%".indexOf(source.charAt(position)) < 0) return value;
+			if (position == source.length() || "*×@/%:".indexOf(source.charAt(position)) < 0
+					|| source.startsWith("::", position) || source.startsWith(":=", position)) return value;
 			String operator = String.valueOf(source.charAt(position++));
 			value = new Binary(BinaryOperator.of(operator), value, unary());
 		}
@@ -82,14 +130,15 @@ final class LambdaParser {
 	private LambdaExpression unary() {
 		if (take("+")) return new Unary(UnaryOperator.POSITIVE, unary());
 		if (take("-")) return new Unary(UnaryOperator.NEGATIVE, unary());
+		if (takeBang()) return new Unary(UnaryOperator.NOT, unary());
 		LambdaExpression value = atom();
-		if (take("!")) value = new Unary(UnaryOperator.FACTORIAL, value);
+		if (takeBang()) value = new Unary(UnaryOperator.FACTORIAL, value);
 		return take("^") ? new Binary(BinaryOperator.POWER, value, unary()) : value;
 	}
 
 	private LambdaExpression atom() {
 		if (take("(")) {
-			LambdaExpression value = additive();
+			LambdaExpression value = logicalOr();
 			require(")");
 			return value;
 		}
@@ -104,18 +153,19 @@ final class LambdaParser {
 			if (name.equals("self") && path.size() == 1) throw invalid("Expected a lambda property after self");
 			List<LambdaExpression> arguments = new ArrayList<>();
 			if (!take(")")) {
-				do { arguments.add(additive()); } while (take(","));
+				do { arguments.add(logicalOr()); } while (take(","));
 				require(")");
 			}
 			return new Call(function, arguments);
 		}
 		if (name.equals("self") && path.size() == 2) return new Self(path.get(1));
-		if (path.size() > 1 || name.equals("self")) throw invalid("Expected a lambda call after a qualified path");
-		if (CONSTANTS.containsKey(name)) return new Constant(name);
-		if (name.equals("true") || name.equals("false")) return new BooleanLiteral(Boolean.parseBoolean(name));
-		for (int i = 0; i < parameters.size(); i++)
-			if (parameters.get(i).name().equals(name)) return new Parameter(name, i);
-		throw invalid("Unknown parameter " + name);
+		if (path.size() == 1) {
+			if (CONSTANTS.containsKey(name)) return new Constant(name);
+			if (name.equals("true") || name.equals("false")) return new BooleanLiteral(Boolean.parseBoolean(name));
+			for (int i = 0; i < parameters.size(); i++)
+				if (parameters.get(i).name().equals(name)) return new Parameter(name, i);
+		}
+		return new Reference(function);
 	}
 
 	private String number() {
@@ -134,6 +184,11 @@ final class LambdaParser {
 		position++;
 		while (position < source.length() && (Character.isLetterOrDigit(source.charAt(position)) || source.charAt(position) == '_')) position++;
 		return source.substring(start, position);
+	}
+
+	private boolean takeBang() {
+		space();
+		return !source.startsWith("!=", position) && take("!");
 	}
 
 	private boolean take(String token) {

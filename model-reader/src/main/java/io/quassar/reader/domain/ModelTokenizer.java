@@ -9,6 +9,7 @@ final class ModelTokenizer {
 
 	private final String text;
 	private int position;
+	private final List<Integer> starts = new ArrayList<>();
 
 	private ModelTokenizer(String text) {
 		this.text = text;
@@ -16,7 +17,7 @@ final class ModelTokenizer {
 
 	static Line readLine(String text) {
 		ModelTokenizer tokenizer = new ModelTokenizer(text);
-		return new Line(indentation(text), tokenizer.readTokens());
+		return new Line(indentation(text), tokenizer.readTokens(), text, List.copyOf(tokenizer.starts));
 	}
 
 	private List<String> readTokens() {
@@ -26,7 +27,10 @@ final class ModelTokenizer {
 				position++;
 			} else if (text.startsWith("//", position)) {
 				break;
-			} else tokens.add(readToken());
+			} else {
+				starts.add(position);
+				tokens.add(readToken());
+			}
 		}
 		return tokens;
 	}
@@ -108,7 +112,12 @@ final class ModelTokenizer {
 		return column;
 	}
 
-	record Line(int indentation, List<String> tokens) {
+	record Line(int indentation, List<String> tokens, String text, List<Integer> starts) {
+		String source(int first, int end) {
+			if (first == end) return "";
+			return text.substring(starts.get(first), starts.get(end - 1) + tokens.get(end - 1).length());
+		}
+
 		Line {
 			tokens = List.copyOf(tokens);
 		}

@@ -16,7 +16,7 @@ final class MogramTree {
 	void readLine(ModelTokenizer.Line line, int lineNumber) {
 		if (line.tokens().isEmpty()) return;
 		MogramBuilder parent = findParent(line.indentation());
-		LineReader reader = new LineReader(line.tokens());
+		LineReader reader = new LineReader(line);
 		do {
 			if (reader.isProperty()) readProperty(reader, parent, lineNumber);
 			else readMogram(reader, parent, line.indentation());

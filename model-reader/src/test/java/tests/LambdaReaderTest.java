@@ -20,6 +20,20 @@ import static org.junit.jupiter.api.Assertions.*;
 class LambdaReaderTest {
 	@TempDir Path directory;
 
+	@Test void matchesTaraBooleanAndCompositionOperators() throws Exception {
+		var value = assertInstanceOf(Binary.class, read("(n) -> n! != 0 && !false || n : 2 := 4").expression());
+		assertEquals(BinaryOperator.OR, value.operator());
+		assertEquals(value, read("(n) -> n! != 0 && !false || n / 2 == 4").expression());
+		for (var comparison : List.of(BinaryOperator.GREATER_THAN, BinaryOperator.LESS_THAN,
+				BinaryOperator.GREATER_OR_EQUAL, BinaryOperator.LESS_OR_EQUAL))
+			assertEquals(new Binary(comparison, new NumberLiteral("2"), new NumberLiteral("3")),
+					read("() -> 2 " + comparison.symbol() + " 3").expression());
+		var model = Models.create("Calculation example\n    formula = first :: second\n",
+				"Concept Calculation\n    def lambda formula\n");
+		assertEquals(new Binary(BinaryOperator.COMPOSE, new Reference("first"), new Reference("second")),
+				model.get("example").property("formula").asLambda().expression());
+	}
+
 	@Test void retainsInstanceCallsAndComponentCapturesInTheSymbolicTree() throws Exception {
 		var call = assertInstanceOf(Call.class, read("(x) -> activation.forward(projection.forward(x))").expression());
 		assertEquals("activation.forward", call.function());
@@ -178,9 +192,39 @@ class LambdaReaderTest {
 		assertEquals(expected, Models.load(zip).get("sample").property("function"));
 	}
 
+	@Test void keepsSymbolicModelReferencesAsOperands() throws Exception {
+		assertEquals(new Binary(BinaryOperator.POWER, new Reference("ops"), new NumberLiteral("2")),
+				read("() -> ops ^ 2").expression());
+		assertEquals(new Reference("self.wx.size"), read("() -> self.wx.size").expression());
+		assertEquals(new Reference("ops.amount"), read("() -> ops.amount").expression());
+		assertEquals(new Reference("self"), read("() -> self").expression());
+	}
+
+	@Test void readsZeroArgumentFormulasUsingThePropertyDefinition() throws Exception {
+		var model = Models.create("""
+			Calculation inherited
+			Calculation(formula=max(ops.amount, 2) ^ 2, count=3) inline
+			Calculation explicit
+			    formula = ops ^ 2
+			Calculation constant
+			    formula = 42
+			""", """
+			Concept Calculation
+			    def lambda formula = 2 + 3
+			    def integer count = 2
+			""");
+		for (String name : List.of("inherited", "inline", "explicit", "constant")) {
+			var lambda = model.get(name).property("formula").asLambda();
+			assertTrue(lambda.parameters().isEmpty());
+			assertEquals(lambda.body(), lambda.source());
+		}
+		assertEquals("max(ops.amount, 2) ^ 2", model.get("inline").property("formula").asLambda().source());
+		assertEquals(new BigDecimal("3"), model.get("inline").property("count").asNumber());
+	}
+
 	@Test void rejectsMalformedLambdasWithoutHanging() {
-		for (String source : List.of("(x) ->", "(x) -> x +", "(x) -> (x + 2", "(x) -> x!!", "(x) -> missing",
-				"(x, x) -> x", "(x = 2, y) -> x", "(x) -> self.label.value", "(x) -> x · 2", "(x -> x"))
+		for (String source : List.of("(x) ->", "(x) -> x +", "(x) -> (x + 2", "(x) -> x!!",
+				"(x, x) -> x", "(x = 2, y) -> x", "(x) -> x · 2", "(x -> x"))
 			assertTimeoutPreemptively(Duration.ofSeconds(2), () ->
 					assertThrows(IllegalArgumentException.class, () -> read(source), source));
 	}

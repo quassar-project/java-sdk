@@ -5,10 +5,10 @@ import java.util.*;
 
 /** Immutable, unevaluated expression tree consumed independently of the Tara parser. */
 public sealed interface LambdaExpression extends Serializable {
-	enum Kind { NUMBER, BOOLEAN, PARAMETER, CONSTANT, SELF, UNARY, BINARY, CALL }
+	enum Kind { NUMBER, BOOLEAN, PARAMETER, CONSTANT, SELF, REFERENCE, UNARY, BINARY, CALL }
 
 	enum UnaryOperator {
-		POSITIVE("+"), NEGATIVE("-"), FACTORIAL("!");
+		POSITIVE("+"), NEGATIVE("-"), FACTORIAL("!"), NOT("!");
 		private final String symbol;
 		UnaryOperator(String symbol) { this.symbol = symbol; }
 		public String symbol() { return symbol; }
@@ -16,11 +16,15 @@ public sealed interface LambdaExpression extends Serializable {
 
 	enum BinaryOperator {
 		ADD("+"), SUBTRACT("-"), MULTIPLY("*"), DIVIDE("/"), REMAINDER("%"),
-		POWER("^"), CROSS_PRODUCT("×"), MATRIX_PRODUCT("@");
+		POWER("^"), CROSS_PRODUCT("×"), MATRIX_PRODUCT("@"), COMPOSE("::"),
+		EQUAL("=="), NOT_EQUAL("!="), AND("&&"), OR("||"),
+		GREATER_THAN("gt"), LESS_THAN("lt"), GREATER_OR_EQUAL("get"), LESS_OR_EQUAL("let");
 		private final String symbol;
 		BinaryOperator(String symbol) { this.symbol = symbol; }
 		public String symbol() { return symbol; }
 		public static BinaryOperator of(String symbol) {
+			if (symbol.equals(":")) return DIVIDE;
+			if (symbol.equals(":=")) return EQUAL;
 			return Arrays.stream(values()).filter(operator -> operator.symbol.equals(symbol)).findFirst()
 					.orElseThrow(() -> new IllegalArgumentException("Unknown operator " + symbol));
 		}
@@ -57,6 +61,12 @@ public sealed interface LambdaExpression extends Serializable {
 	record Self(String property) implements LambdaExpression {
 		public Self { Objects.requireNonNull(property); }
 		@Override public Kind kind() { return Kind.SELF; }
+	}
+
+	/** A symbolic path to a model element or one of its members. */
+	record Reference(String path) implements LambdaExpression {
+		public Reference { Objects.requireNonNull(path); }
+		@Override public Kind kind() { return Kind.REFERENCE; }
 	}
 
 	record Unary(UnaryOperator operator, LambdaExpression operand) implements LambdaExpression {

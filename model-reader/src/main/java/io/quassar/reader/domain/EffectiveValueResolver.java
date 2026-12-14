@@ -61,11 +61,14 @@ public final class EffectiveValueResolver {
 		for (Property property : mogram.properties()) {
 			if (property.origin() != Property.Origin.EXPLICIT) continue;
 			var definition = properties.get(property.name());
-			values.put(property.name(), new Property(property.name(), shape(property.value(), definition), property.origin(), property.constructorType(), property.position()));
+			Value explicitValue = definition == null ? property.value()
+					: PropertyValues.declaredValue(property.value(), property.valueSource(), definition.declaredType());
+			values.put(property.name(), new Property(property.name(), shape(explicitValue, definition),
+					property.origin(), property.constructorType(), property.position()));
 		}
 		for (var property : properties.values()) {
 			if (values.containsKey(property.name()) || !property.hasDefault()) continue;
-			Value value = ModelReader.value(property.defaultValue());
+			Value value = PropertyValues.declaredDefault(property.defaultValue(), property.declaredType());
 			values.put(property.name(), new Property(property.name(), shape(value, property), Property.Origin.DEFAULT));
 		}
 		List<Mogram> children = new ArrayList<>();

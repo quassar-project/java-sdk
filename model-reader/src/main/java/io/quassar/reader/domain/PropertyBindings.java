@@ -39,7 +39,7 @@ final class PropertyBindings {
 		int position = property.position() >= 0 ? property.position() : positions.merge(constructor, 1, Integer::sum) - 1;
 		List<String> names = propertyNames(constructor);
 		String name = position < names.size() ? names.get(position) : null;
-		return new Property(name, property.value(), property.origin(), property.constructorType(), property.position());
+		return new Property(name, property.value(), property.origin(), property.constructorType(), property.position(), property.valueSource());
 	}
 
 	private Map<String, Property> explicitValues(Mogram mogram, List<String> types) {
@@ -65,11 +65,12 @@ final class PropertyBindings {
 	private void addDefaults(Map<String, Property> values, Map<String, PropertyDefinition> definitions) {
 		for (PropertyDefinition property : definitions.values())
 			if (!values.containsKey(property.name()) && !property.defaultValue().isEmpty())
-				values.put(property.name(), new Property(property.name(), ModelReader.value(property.defaultValue()), Property.Origin.DEFAULT));
+				values.put(property.name(), new Property(property.name(), PropertyValues.declaredDefault(property.defaultValue(), property.declaredType()), Property.Origin.DEFAULT));
 	}
 
 	private Property normalize(Property property, PropertyDefinition definition) {
-		Value value = definition == null ? property.value() : PropertyValues.normalize(property.value(), definition.declaredType(), definition.multiple());
+		Value value = definition == null ? property.value() : PropertyValues.normalize(PropertyValues.declaredValue(property.value(), property.valueSource(), definition.declaredType()),
+				definition.declaredType(), definition.multiple());
 		return new Property(property.name(), value, property.origin(), property.constructorType(), property.position());
 	}
 

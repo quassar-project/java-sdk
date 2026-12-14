@@ -10,7 +10,7 @@ Add the dependency below **only if your project does not use the Quassar Maven p
 <dependency>
 	<groupId>io.quassar</groupId>
 	<artifactId>model-reader</artifactId>
-	<version>1.1.1</version>
+	<version>1.2.0</version>
 </dependency>
 ```
 
@@ -122,14 +122,26 @@ Power is right associative; postfix factorial binds before power, and power befo
 unary signs. `*`, `×` and `@` produce `MULTIPLY`, `CROSS_PRODUCT` and
 `MATRIX_PRODUCT` respectively.
 
+The SDK keeps `::` as `COMPOSE` with its left and right operands. It maps
+`:` and `/` to `DIVIDE`, and `:=` and `==` to `EQUAL`. It distinguishes
+`gt`, `lt`, `get`, `let`, `!=`, `&&`, `||` and prefix `!` in the tree.
+
 The reader parses the one-line formula without executing it or checking numeric
 domains, operand or captured property types. Semantic validation stays
-in Tara. Parameters and results have no declared types; `self` can capture any property.
+in Tara. Parameters and results have no declared types. The tree preserves names
+like `ops` in `() -> ops ^ 2` and paths like `self.wx.size` as
+`LambdaExpression.Reference` nodes with a `path()` accessor. Direct captures
+like `self.wx` retain the `LambdaExpression.Self` node.
 Inline lambda parameter contracts (`lambda:{...}`) are rejected. Declare
 `def lambda function` or `def lambda[] functions`, and express contracts using
 Tara concept constraints with `parameters`, `hasDefault` and `defaultValue`.
 The reader preserves each lambda's ordered parameters, defaults and expression
 tree; it does not evaluate concept constraints or execute lambda bodies.
+
+For a zero-argument lambda, an assignment like `formula = ops ^ 2` or a default
+like `def lambda formula = 42` can omit `() ->`. Supply the metamodel when reading
+a model with this syntax so the reader can distinguish shorthand lambdas from
+other values. Use explicit arrows for semicolon-separated lambda lists.
 
 Calls to other lambda properties are also read directly from Tara text:
 

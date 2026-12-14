@@ -20,7 +20,7 @@ public final class ModelReader {
 	}
 
 	static Value value(String text) {
-		return new LineReader(ModelTokenizer.readLine(text).tokens()).readValue();
+		return new LineReader(ModelTokenizer.readLine(text)).readValue();
 	}
 
 	private static LineNumberReader linesOf(InputStream input) {
@@ -35,11 +35,13 @@ public final class ModelReader {
 	}
 
 	static final class LineReader {
+		private final ModelTokenizer.Line line;
 		private final List<String> tokens;
 		private int position;
 
-		LineReader(List<String> tokens) {
-			this.tokens = tokens;
+		LineReader(ModelTokenizer.Line line) {
+			this.line = line;
+			this.tokens = line.tokens();
 		}
 
 		private String currentToken() {
@@ -71,7 +73,7 @@ public final class ModelReader {
 		Property readProperty() {
 			String name = nextToken();
 			nextToken();
-			return new Property(name, readValue());
+			return readPropertyValue(name, "", -1);
 		}
 
 		MogramBuilder readMogram() {
@@ -110,14 +112,39 @@ public final class ModelReader {
 					name = nextToken();
 					nextToken();
 				}
-				result.add(new Property(name, readValue(), Property.Origin.EXPLICIT, name == null ? type : "", name == null ? index : -1));
+				result.add(readPropertyValue(name, name == null ? type : "", name == null ? index : -1));
 				index++;
 				take(",");
 			}
 			return result;
 		}
 
+		private Property readPropertyValue(String name, String type, int index) {
+			int start = position;
+			Value value = readValue();
+			return new Property(name, value, Property.Origin.EXPLICIT, type, index, line.source(start, position));
+		}
+
+		private int groupedExpressionEnd() {
+			int depth = 0;
+			boolean grouped = false;
+			int end = position;
+			for (; end < tokens.size(); end++) {
+				String token = tokens.get(end);
+				if (depth == 0 && List.of(",", ")", ">", ";").contains(token)) break;
+				if (token.equals("(")) { depth++; grouped = true; }
+				if (token.equals(")")) depth--;
+			}
+			return grouped ? end : position;
+		}
+
 		private Value readValue() {
+			int end = groupedExpressionEnd();
+			if (end > position) {
+				Value expression = LambdaParser.implicit(line.source(position, end));
+				position = end;
+				return expression;
+			}
 			List<Value> values = new ArrayList<>();
 			while (true) {
 				if (isValueEnd()) {
