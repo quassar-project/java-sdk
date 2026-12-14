@@ -4,6 +4,11 @@ import java.math.BigDecimal;
 import java.util.List;
 
 public sealed interface Value {
+	default boolean isLambda() { return this instanceof Lambda; }
+
+	default Lambda asLambda() {
+		return this instanceof Lambda lambda ? lambda : null;
+	}
 	default boolean isString() {
 		return this instanceof Text;
 	}
@@ -67,6 +72,23 @@ public sealed interface Value {
 	}
 
 	record Expression(String code) implements Value {
+	}
+
+	record Lambda(List<LambdaParameter> parameters, LambdaExpression expression, String body, String source) implements Value {
+		public Lambda {
+			parameters = List.copyOf(parameters);
+			java.util.Objects.requireNonNull(expression);
+			java.util.Objects.requireNonNull(body);
+			java.util.Objects.requireNonNull(source);
+		}
+	}
+
+	record LambdaParameter(String name, Value defaultValue) {
+		public LambdaParameter {
+			java.util.Objects.requireNonNull(name);
+			java.util.Objects.requireNonNull(defaultValue);
+		}
+		public boolean hasDefault() { return !defaultValue.isEmpty(); }
 	}
 
 	record Empty() implements Value {

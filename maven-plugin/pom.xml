@@ -6,7 +6,7 @@
 
     <groupId>io.quassar</groupId>
     <artifactId>maven-plugin</artifactId>
-    <version>1.1.0</version>
+    <version>1.2.2</version>
 
     <packaging>maven-plugin</packaging>
 
@@ -25,6 +25,15 @@
         <assertj.version>3.27.7</assertj.version>
     </properties>
 
+    <repositories>
+        <repository>
+            <id>intino-maven</id>
+            <url>https://artifactory.intino.io/artifactory/release-libraries</url>
+            <releases><enabled>true</enabled></releases>
+            <snapshots><enabled>false</enabled></snapshots>
+        </repository>
+    </repositories>
+
     <dependencies>
         <dependency>
             <groupId>com.google.code.gson</groupId>
@@ -39,7 +48,7 @@
         <dependency>
             <groupId>io.quassar</groupId>
             <artifactId>model-reader</artifactId>
-            <version>1.1.0</version>
+            <version>1.2.2</version>
         </dependency>
         <dependency>
             <groupId>org.apache.maven</groupId>
@@ -62,7 +71,7 @@
         <dependency>
             <groupId>io.quassar</groupId>
             <artifactId>template-engine</artifactId>
-            <version>1.1.0</version>
+            <version>1.2.0</version>
         </dependency>
         <dependency>
             <groupId>org.junit.jupiter</groupId>

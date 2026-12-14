@@ -2,6 +2,7 @@ package io.quassar.reader.domain;
 
 import io.quassar.reader.model.Property;
 import io.quassar.reader.model.Value;
+import io.quassar.reader.model.LambdaExpression;
 
 import java.nio.ByteBuffer;
 import java.nio.charset.StandardCharsets;
@@ -66,11 +67,34 @@ final class MogramIdentity {
 		else if (value instanceof Value.Bool bool) scalar("boolean", Boolean.toString(bool.value()));
 		else if (value instanceof Value.Reference reference) scalar("reference", reference.path());
 		else if (value instanceof Value.Expression expression) scalar("expression", expression.code());
+		else if (value instanceof Value.Lambda lambda) {
+			text("lambda");
+			integer(lambda.parameters().size());
+			for (var parameter : lambda.parameters()) {
+				text(parameter.name());
+				value(parameter.defaultValue());
+			}
+			expression(lambda.expression());
+		}
 		else if (value instanceof Value.Sequence sequence) {
 			text("sequence");
 			integer(sequence.values().size());
 			sequence.values().forEach(this::value);
 		} else text("empty");
+	}
+
+	private void expression(LambdaExpression expression) {
+		text(expression.kind().name());
+		if (expression instanceof LambdaExpression.NumberLiteral number) text(new java.math.BigDecimal(number.value()).stripTrailingZeros().toPlainString());
+		else if (expression instanceof LambdaExpression.BooleanLiteral bool) text(Boolean.toString(bool.value()));
+		else if (expression instanceof LambdaExpression.Parameter parameter) { text(parameter.name()); integer(parameter.index()); }
+		else if (expression instanceof LambdaExpression.Constant constant) text(constant.name());
+		else if (expression instanceof LambdaExpression.Self self) text(self.property());
+		else if (expression instanceof LambdaExpression.Unary unary) text(unary.operator().name());
+		else if (expression instanceof LambdaExpression.Binary binary) text(binary.operator().name());
+		else if (expression instanceof LambdaExpression.Call call) text(call.function());
+		integer(expression.children().size());
+		expression.children().forEach(this::expression);
 	}
 
 	private void scalar(String type, String value) {

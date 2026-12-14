@@ -13,6 +13,22 @@ final class PropertyValues {
 	private PropertyValues() {
 	}
 
+	static Value declaredDefault(String source, String declaredType) {
+		if (lambdaType(declaredType) && !source.equals("empty") && !source.contains("->"))
+			return LambdaParser.implicit(source);
+		return ModelReader.value(source);
+	}
+
+	static Value declaredValue(Value value, String source, String declaredType) {
+		if (lambdaType(declaredType) && !source.isEmpty() && !value.isEmpty() && !source.contains("->"))
+			return value.isLambda() ? value : LambdaParser.implicit(source);
+		return value;
+	}
+
+	private static boolean lambdaType(String declaredType) {
+		return declaredType.equals("lambda") || declaredType.startsWith("lambda[");
+	}
+
 	static Value normalize(Value value, String declaredType, boolean multiple) {
 		if (value.isEmpty()) return value;
 		if (multiple) {
