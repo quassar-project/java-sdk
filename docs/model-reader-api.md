@@ -10,7 +10,7 @@ Add the dependency below **only if your project does not use the Quassar Maven p
 <dependency>
 	<groupId>io.quassar</groupId>
 	<artifactId>model-reader</artifactId>
-	<version>1.1.0</version>
+	<version>1.1.1</version>
 </dependency>
 ```
 
