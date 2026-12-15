@@ -71,9 +71,6 @@ public sealed interface Value {
 		}
 	}
 
-	record Expression(String code) implements Value {
-	}
-
 	record Lambda(List<LambdaParameter> parameters, LambdaExpression expression, String body, String source) implements Value {
 		public Lambda {
 			parameters = List.copyOf(parameters);

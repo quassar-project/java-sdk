@@ -42,6 +42,10 @@ class TranslatorMojoTest {
 		setModelInput(mojo, metamodel.toUri().toURL());
 		Path source = Files.createDirectories(directory.resolve("src/main/java"));
 		Files.writeString(source.resolve("Existing.java"), "class Existing {}");
+        if (name.startsWith("property-object-")) {
+            org.junit.jupiter.api.Assertions.assertThrows(IllegalArgumentException.class, mojo::execute);
+            return;
+        }
 		assertDoesNotThrow(mojo::execute, () -> "Generate Java for " + name);
 
 		Path generated = directory.resolve("src/main/gen");

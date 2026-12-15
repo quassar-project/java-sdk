@@ -97,7 +97,7 @@ class MogramIdentityTest {
 		return Stream.of(new Change("Confirmación", "Notificación"), new Change("enabled = true", "enabled = false"),
 			new Change("weight = 1.5", "weight = 2"), new Change("action = External", "action = Another"),
 			new Change("\"one\" 2 false External empty", "2 \"one\" false External empty"),
-			new Change("amount > 0", "amount > 1"), new Change("emptyValue = empty", "emptyValue = \"\""));
+			new Change("amount gt 0", "amount gt 1"), new Change("emptyValue = empty", "emptyValue = \"\""));
 	}
 
 	@Test

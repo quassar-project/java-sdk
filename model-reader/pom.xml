@@ -6,7 +6,7 @@
 
     <groupId>io.quassar</groupId>
     <artifactId>model-reader</artifactId>
-    <version>1.2.3</version>
+    <version>1.2.4</version>
 
     <distributionManagement>
         <repository>
@@ -36,7 +36,7 @@
         <dependency>
             <groupId>io.quassar</groupId>
             <artifactId>template-engine</artifactId>
-            <version>1.2.0</version>
+            <version>1.2.4</version>
         </dependency>
         <dependency>
             <groupId>com.google.code.gson</groupId>

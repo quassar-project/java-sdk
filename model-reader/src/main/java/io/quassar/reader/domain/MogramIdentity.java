@@ -66,7 +66,6 @@ final class MogramIdentity {
 		else if (value instanceof Value.Number number) scalar("number", number.value().stripTrailingZeros().toPlainString());
 		else if (value instanceof Value.Bool bool) scalar("boolean", Boolean.toString(bool.value()));
 		else if (value instanceof Value.Reference reference) scalar("reference", reference.path());
-		else if (value instanceof Value.Expression expression) scalar("expression", expression.code());
 		else if (value instanceof Value.Lambda lambda) {
 			text("lambda");
 			integer(lambda.parameters().size());

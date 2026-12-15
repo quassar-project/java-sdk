@@ -10,7 +10,7 @@
 			<plugin>
 				<groupId>io.quassar</groupId>
 				<artifactId>maven-plugin</artifactId>
-				<version>1.0.0</version>
+				<version>1.2.4</version>
 				<extensions>true</extensions>
 				<executions><execution><goals><goal>generate</goal></goals></execution></executions>
 				<configuration>

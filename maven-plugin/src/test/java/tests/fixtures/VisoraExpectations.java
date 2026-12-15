@@ -109,7 +109,6 @@ public final class VisoraExpectations {
 		if (value.isReference()) return value.asReference();
 		if (value.isNumber()) return value.asNumber().toPlainString();
 		if (value.isBoolean()) return Boolean.toString(value.asBoolean());
-		if (value instanceof Value.Expression expression) return expression.code();
 		return "";
 	}
 

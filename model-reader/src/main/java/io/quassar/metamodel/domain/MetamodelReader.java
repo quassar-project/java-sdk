@@ -134,7 +134,7 @@ public final class MetamodelReader {
 		int bracket = declaredType.indexOf('[');
         String scalar = bracket < 0 ? declaredType : declaredType.substring(0, bracket);
         if (scalar.equals("lambda") && constraint >= 0) throw new IllegalArgumentException("Lambda parameter contracts are not supported; use concept constraints");
-        if (scalar.equals("function")) throw new IllegalArgumentException("Unsupported property type");
+        if (scalar.equals("function") || scalar.equals("object")) throw new IllegalArgumentException("Unsupported property type");
         String cardinality = bracket < 0 ? "" : declaredType.substring(bracket + 1, declaredType.indexOf(']', bracket));
         String maximum = cardinality.contains("..") ? cardinality.substring(cardinality.indexOf("..") + 2) : cardinality;
         boolean multiple = bracket >= 0 && !maximum.equals("1") && !maximum.equals("0");
@@ -142,7 +142,6 @@ public final class MetamodelReader {
 			case "string", "word", "resource", "date", "time", "datetime", "instant" -> Kind.STRING;
 			case "int", "integer", "long", "double", "float", "decimal", "number" -> Kind.NUMBER;
 			case "boolean" -> Kind.BOOLEAN;
-			case "object" -> Kind.VALUE;
 			case "lambda" -> Kind.LAMBDA;
 			default -> Kind.REFERENCE;
 		};
